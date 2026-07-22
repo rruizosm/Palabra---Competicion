@@ -1,14 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import React, { PropsWithChildren, ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { PropsWithChildren, ReactNode, useEffect, useRef } from 'react';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProfileMenu } from '@/components/ProfileMenu';
+import { useGame } from '@/context/GameContext';
 import { colors, type, useTheme } from '@/theme';
 
 type Props = PropsWithChildren<{ title: string; eyebrow: string; subtitle: string; accent?: string; showHeader?: boolean; headerAction?: ReactNode }>;
 
 export function Screen({ children, title, eyebrow, subtitle, accent, showHeader = true, headerAction }: Props) {
   const { colors: themeColors, isDark, toggleTheme } = useTheme();
+  const { isValidatingWord, toastMessage } = useGame();
+  const floatingMessage = toastMessage || (isValidatingWord ? 'Comprobando palabra...' : null);
   return (
     <View style={[styles.root, { backgroundColor: themeColors.background }]}>
       <View pointerEvents="none" style={[styles.auroraOne, { opacity: isDark ? 0.16 : 1 }]} />
@@ -30,7 +33,43 @@ export function Screen({ children, title, eyebrow, subtitle, accent, showHeader 
           <View style={[styles.body, !showHeader && styles.bodyWithoutHeader]}>{children}</View>
         </ScrollView>
       </SafeAreaView>
+      {floatingMessage && <FloatingToast animate={Boolean(toastMessage)} message={floatingMessage} backgroundColor={themeColors.ink} textColor={themeColors.surface} />}
     </View>
+  );
+}
+
+function FloatingToast({ animate, backgroundColor, message, textColor }: { animate: boolean; backgroundColor: string; message: string; textColor: string }) {
+  const shake = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!animate) return;
+    shake.setValue(0);
+    Animated.sequence([
+      Animated.timing(shake, { toValue: -10, duration: 45, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: 10, duration: 70, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: -7, duration: 60, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: 7, duration: 60, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: -3, duration: 50, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: 0, duration: 45, useNativeDriver: true }),
+    ]).start();
+
+    return () => shake.stopAnimation();
+  }, [animate, message, shake]);
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      pointerEvents="none"
+      style={styles.toastLayer}
+    >
+      <Animated.View
+        accessibilityLiveRegion="polite"
+        accessibilityRole="alert"
+        style={[styles.toast, { backgroundColor, transform: [{ translateX: shake }] }]}
+      >
+        <Text style={[styles.toastText, { color: textColor }]}>{message}</Text>
+      </Animated.View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -57,4 +96,7 @@ const styles = StyleSheet.create({
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 12, maxWidth: 340 },
   body: { gap: 16, marginTop: 28 },
   bodyWithoutHeader: { marginTop: 8 },
+  toastLayer: { ...StyleSheet.absoluteFillObject, zIndex: 100, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  toast: { width: '100%', maxWidth: 360, minHeight: 48, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 8, alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.24, shadowRadius: 10, elevation: 10 },
+  toastText: { fontSize: 14, lineHeight: 20, fontWeight: '800', textAlign: 'center' },
 });
