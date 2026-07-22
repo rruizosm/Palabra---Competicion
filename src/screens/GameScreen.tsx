@@ -74,7 +74,7 @@ function AnimatedTile({ columnIndex, isSelected, letter, onPress, size, status }
 
 export default function GameScreen() {
   const { width } = useWindowDimensions();
-  const { activeGroup, game, solution, members, currentGuess, pressKey, setGuessAt, shareResult, currentStreak } = useGame();
+  const { activeGroup, game, solution, members, currentGuess, pressKey, setGuessAt, shareResult, currentStreak, isValidatingWord } = useGame();
   const [now, setNow] = useState(Date.now());
   const [selectedCell, setSelectedCell] = useState(0);
   const [isRevealing, setIsRevealing] = useState(false);
@@ -105,13 +105,13 @@ export default function GameScreen() {
   const usedLetters = new Set(game.guesses.join(''));
 
   const focusGuessInput = (cellIndex = selectedCell) => {
-    if (!solution || game.completed || isRevealing) return;
+    if (!solution || game.completed || isRevealing || isValidatingWord) return;
     setSelectedCell(cellIndex);
     inputRef.current?.focus();
   };
 
   const handleKeyboardKey = (key: string) => {
-    if (!solution || isRevealing) return;
+    if (!solution || isRevealing || isValidatingWord) return;
     if (key === 'Backspace' || key === 'Delete') {
       const characters = Array.from(currentGuess.padEnd(5, ' ')).slice(0, 5);
       const deleteIndex = characters[selectedCell] === ' ' && selectedCell > 0 ? selectedCell - 1 : selectedCell;
@@ -127,8 +127,8 @@ export default function GameScreen() {
   };
 
   const handleSubmitGuess = () => {
-    if (!solution || game.completed || isRevealing) return;
-    pressKey('ENTER');
+    if (!solution || game.completed || isRevealing || isValidatingWord) return;
+    void pressKey('ENTER');
     if (currentGuess.length === 5) setSelectedCell(0);
   };
 
@@ -178,17 +178,17 @@ export default function GameScreen() {
           {keyboardRows.map((row, rowIndex) => (
             <View key={row} style={styles.keyRow}>
               {rowIndex === keyboardRows.length - 1 && (
-                <Pressable accessibilityLabel="Comprobar palabra" disabled={game.completed || isRevealing} onPress={handleSubmitGuess} style={({ pressed }) => [styles.key, styles.keyWide, pressed && styles.keyPressed]}>
+                <Pressable accessibilityLabel="Comprobar palabra" disabled={game.completed || isRevealing || isValidatingWord} onPress={handleSubmitGuess} style={({ pressed }) => [styles.key, styles.keyWide, pressed && styles.keyPressed]}>
                   <Text style={styles.keyText}>OK</Text>
                 </Pressable>
               )}
               {Array.from(row).map((letter) => (
-                <Pressable key={letter} accessibilityLabel={`Letra ${letter}`} disabled={game.completed || isRevealing} onPress={() => handleKeyboardKey(letter)} style={({ pressed }) => [styles.key, usedLetters.has(letter) && styles.keyUsed, pressed && styles.keyPressed]}>
+                <Pressable key={letter} accessibilityLabel={`Letra ${letter}`} disabled={game.completed || isRevealing || isValidatingWord} onPress={() => handleKeyboardKey(letter)} style={({ pressed }) => [styles.key, usedLetters.has(letter) && styles.keyUsed, pressed && styles.keyPressed]}>
                   <Text style={[styles.keyText, usedLetters.has(letter) && styles.keyTextUsed]}>{letter}</Text>
                 </Pressable>
               ))}
               {rowIndex === keyboardRows.length - 1 && (
-                <Pressable accessibilityLabel="Borrar letra" disabled={game.completed || isRevealing} onPress={() => handleKeyboardKey('Backspace')} style={({ pressed }) => [styles.key, styles.keyWide, pressed && styles.keyPressed]}>
+                <Pressable accessibilityLabel="Borrar letra" disabled={game.completed || isRevealing || isValidatingWord} onPress={() => handleKeyboardKey('Backspace')} style={({ pressed }) => [styles.key, styles.keyWide, pressed && styles.keyPressed]}>
                   <Text style={styles.keyText}>⌫</Text>
                 </Pressable>
               )}

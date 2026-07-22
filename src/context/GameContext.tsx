@@ -50,10 +50,12 @@ type ContextValue = {
   removeMemberFromActiveGroup: (userId: string) => Promise<string | null>;
   register: (username: string, email: string, password: string) => Promise<string | null>;
   login: (username: string, password: string) => Promise<string | null>;
-  pressKey: (key: string) => void;
+  pressKey: (key: string) => Promise<void>;
   setGuessAt: (index: number, letter: string) => void;
   currentGuess: string;
   message: string;
+  toastMessage: string | null;
+  isValidatingWord: boolean;
   shareResult: () => Promise<void>;
   shareInvite: () => Promise<void>;
   shareStats: () => Promise<void>;
@@ -129,6 +131,8 @@ export function GameProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<AppState>(defaults);
   const [currentGuess, setCurrentGuess] = useState('');
   const [message, setMessage] = useState('Escribe tu primera palabra');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isValidatingWord, setIsValidatingWord] = useState(false);
   const [remoteUserId, setRemoteUserId] = useState<string | null>(null);
   const [remoteChallengeId, setRemoteChallengeId] = useState<string | null>(null);
   const [remoteSolution, setRemoteSolution] = useState<string | null>(null);
@@ -288,6 +292,12 @@ export function GameProvider({ children }: PropsWithChildren) {
 
   const game = state.games[dateKey] || emptyGame();
   const activeSolution = remoteSolution || '';
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 1800);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   useEffect(() => {
     setRemoteGameLoaded(false);
@@ -563,12 +573,12 @@ export function GameProvider({ children }: PropsWithChildren) {
     return null;
   }, [activeGroup]);
 
-  const pressKey = useCallback((rawKey: string) => {
+  const pressKey = useCallback(async (rawKey: string) => {
     if (!activeSolution) {
       setMessage('El reto de hoy todavia no esta disponible');
       return;
     }
-    if (game.completed) return;
+    if (game.completed || isValidatingWord) return;
     if (rawKey === '⌫') {
       setCurrentGuess((value) => value.slice(0, -1));
       setMessage('Escribe una palabra de 5 letras');
@@ -577,9 +587,41 @@ export function GameProvider({ children }: PropsWithChildren) {
     }
     if (rawKey === 'ENTER') {
       if (currentGuess.length !== 5) {
-        setMessage('La palabra debe tener 5 letras');
+        const lengthMessage = 'La palabra debe tener 5 letras';
+        setMessage(lengthMessage);
+        setToastMessage(lengthMessage);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         return;
+      }
+      setIsValidatingWord(true);
+      try {
+        const functionName = `validate-word?word=${encodeURIComponent(currentGuess)}`;
+        const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>(functionName, {
+          headers: { 'x-word': currentGuess },
+          method: 'GET',
+        });
+        if (error || data?.error) {
+          const validationError = 'No se ha podido validar la palabra';
+          setMessage(validationError);
+          setToastMessage(validationError);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          return;
+        }
+        if (data?.ok !== true) {
+          const invalidMessage = 'La palabra introducida no existe';
+          setMessage(invalidMessage);
+          setToastMessage(invalidMessage);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          return;
+        }
+      } catch {
+        const validationError = 'No se ha podido validar la palabra';
+        setMessage(validationError);
+        setToastMessage(validationError);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        return;
+      } finally {
+        setIsValidatingWord(false);
       }
       const now = Date.now();
       const nextGuesses = [...game.guesses, currentGuess];
@@ -604,7 +646,7 @@ export function GameProvider({ children }: PropsWithChildren) {
       setMessage(currentGuess.length === 4 ? 'Pulsa Enter para comprobar' : 'Escribe una palabra de 5 letras');
       void Haptics.selectionAsync();
     }
-  }, [activeSolution, currentGuess, game, updateGame]);
+  }, [activeSolution, currentGuess, game, isValidatingWord, updateGame]);
 
   const setGuessAt = useCallback((index: number, letter: string) => {
     if (!activeSolution) {
@@ -699,6 +741,8 @@ export function GameProvider({ children }: PropsWithChildren) {
     setGuessAt,
     currentGuess,
     message,
+    toastMessage,
+    isValidatingWord,
     shareResult,
     shareInvite,
     shareStats,
@@ -710,7 +754,7 @@ export function GameProvider({ children }: PropsWithChildren) {
     markNotificationsRead,
     signOut,
     deleteAccount,
-  }), [accountProfile, activeGroup, activeSolution, allMembers, authEmail, authReady, authUserId, createGroup, currentGuess, currentStreak, deleteAccount, game, groups, isActiveGroupOwner, joinGroupByCode, login, markNotificationsRead, members, message, notifications, pressKey, ready, register, remoteHistory, removeMemberFromActiveGroup, renameActiveGroup, setActiveGroup, setGuessAt, setNotificationsEnabled, shareInvite, shareResult, shareStats, signOut, state]);
+  }), [accountProfile, activeGroup, activeSolution, allMembers, authEmail, authReady, authUserId, createGroup, currentGuess, currentStreak, deleteAccount, game, groups, isActiveGroupOwner, isValidatingWord, joinGroupByCode, login, markNotificationsRead, members, message, notifications, pressKey, ready, register, remoteHistory, removeMemberFromActiveGroup, renameActiveGroup, setActiveGroup, setGuessAt, setNotificationsEnabled, shareInvite, shareResult, shareStats, signOut, state, toastMessage]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
