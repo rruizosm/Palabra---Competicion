@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6ef" />
+    <meta
+      name="description"
+      content="Palabra — el reto diario de palabras para competir con tus amigos."
+    />
+    <title>Palabra — El reto diario entre amigos</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23d7f66b%22/><path d=%22M20 46V18h14c8 0 13 4 13 11s-5 11-13 11h-6v6h-8Zm8-14h6c3 0 5-1 5-4s-2-4-5-4h-6v8Z%22 fill=%22%231b3928%22/></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app">
+      <header class="topbar">
+        <button class="brand" data-view-link="game" aria-label="Ir al reto de hoy">
+          <span class="brand-mark" aria-hidden="true">
+            <span>P</span><span>A</span><span>L</span>
+          </span>
+          <span class="brand-name">palabra</span>
+        </button>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <button class="nav-item active" data-view-link="game">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 4h3v3H8V7Zm5 0h3v3h-3V7Zm-5 5h3v3H8v-3Zm5 0h3v3h-3v-3Zm-5 5h8"/></svg>
+            Hoy
+          </button>
+          <button class="nav-item" data-view-link="group">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Mi grupo
+          </button>
+          <button class="nav-item" data-view-link="ranking">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>
+            Ranking
+          </button>
+          <button class="nav-item" data-view-link="stats">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Estadísticas
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="today-label">
+            <span id="header-day">SÁBADO</span>
+            <strong id="header-date">18 JUL</strong>
+          </div>
+          <button class="icon-button" id="sound-toggle" aria-label="Desactivar sonidos" aria-pressed="true">
+            <svg class="sound-on" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12"/></svg>
+            <svg class="sound-off" aria-hidden="true" viewBox="0 0 24 24"><path d="m11 5-5 4H2v6h4l5 4V5Zm5 5 5 5m0-5-5 5"/></svg>
+          </button>
+          <button class="avatar-button" id="profile-button" aria-label="Abrir perfil">
+            <span id="avatar-initials">AL</span>
+            <span class="online-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="view active" id="view-game" data-view="game">
+          <div class="page-heading game-heading">
+            <div>
+              <span class="eyebrow"><span class="live-dot"></span> RETO DE HOY</span>
+              <h1>Una palabra.<br /><em>Mucho en juego.</em></h1>
+              <p>Adivina la palabra en 6 intentos y supera a tu grupo.</p>
+            </div>
+            <div class="challenge-number">
+              <span>DESAFÍO</span>
+              <strong id="challenge-number">#127</strong>
+            </div>
+          </div>
+
+          <div class="game-layout">
+            <article class="card game-card">
+              <div class="game-card-header">
+                <div>
+                  <span class="section-kicker">PALABRA DE 5 LETRAS</span>
+                  <div class="attempt-label"><strong id="attempt-current">1</strong> <span>de 6 intentos</span></div>
+                </div>
+                <div class="timer" aria-label="Tiempo de la partida">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span id="game-timer">00:00</span>
+                </div>
+              </div>
+
+              <div class="progress-track" aria-hidden="true"><span id="attempt-progress"></span></div>
+              <div class="game-message" id="game-message" role="status" aria-live="polite">Escribe tu primera palabra</div>
+              <div class="board" id="game-board" aria-label="Tablero de juego"></div>
+              <div class="keyboard" id="keyboard" aria-label="Teclado del juego"></div>
+
+              <div class="game-result" id="game-result" hidden>
+                <div class="result-copy">
+                  <span class="result-icon">✓</span>
+                  <div>
+                    <strong id="result-title">¡Palabra acertada!</strong>
+                    <span id="result-subtitle">Has entrado en el ranking de hoy</span>
+                  </div>
+                </div>
+                <button class="button button-dark" id="share-result">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                  Compartir
+                </button>
+              </div>
+            </article>
+
+            <aside class="game-sidebar">
+              <article class="card streak-card">
+                <div class="card-title-row">
+                  <div>
+                    <span class="section-kicker">TU RACHA</span>
+                    <strong><span id="streak-value">7</span> días</strong>
+                  </div>
+                  <div class="flame" aria-hidden="true">♨</div>
+                </div>
+                <div class="week-strip" id="week-strip"></div>
+                <p><strong>¡Sigue así!</strong> Estás a 2 días de tu récord.</p>
+              </article>
+
+              <article class="card pulse-card">
+                <div class="card-title-row">
+                  <div>
+                    <span class="section-kicker">EN TU GRUPO</span>
+                    <strong id="group-progress-title">3 de 6 ya han jugado</strong>
+                  </div>
+                  <button class="text-button" data-view-link="ranking">Ver ranking</button>
+                </div>
+                <div class="friend-stack" id="friend-stack"></div>
+                <div class="leader-preview" id="leader-preview"></div>
+              </article>
+
+              <article class="tip-card">
+                <span class="tip-bulb" aria-hidden="true">✦</span>
+                <div>
+                  <strong>Consejo del día</strong>
+                  <p>Empieza con una palabra que tenga varias vocales distintas.</p>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-group" data-view="group">
+          <div class="page-heading inner-heading">
+            <div>
+              <span class="eyebrow">TU EQUIPO</span>
+              <h1>Los del <em>café.</em></h1>
+              <p>Un rincón para picaros, celebrar y mejorar juntos.</p>
+            </div>
+            <button class="button button-primary" id="invite-button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Invitar amigos
+            </button>
+          </div>
+
+          <div class="group-grid">
+            <article class="card group-hero-card">
+              <div class="group-pattern" aria-hidden="true"><span>P</span><span>A</span><span>L</span></div>
+              <div class="group-identity">
+                <div class="group-logo">LC</div>
+                <div>
+                  <span class="section-kicker">GRUPO PRIVADO · <span id="group-member-count">6 MIEMBROS</span></span>
+                  <h2 id="group-name">Los del café</h2>
+                  <p>Compitiendo juntos desde abril de 2026</p>
+                </div>
+              </div>
+              <div class="group-code-row">
+                <div>
+                  <span>CÓDIGO DEL GRUPO</span>
+                  <strong id="group-code">CAFE-284</strong>
+                </div>
+                <button class="copy-button" id="copy-code" aria-label="Copiar código del grupo">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                  Copiar
+                </button>
+              </div>
+            </article>
+
+            <article class="card weekly-winner">
+              <span class="section-kicker">CAMPEONA DE LA SEMANA</span>
+              <div class="winner-avatar">MC<span>♛</span></div>
+              <h3>Marta C.</h3>
+              <p>18 puntos · Media de 3,2 intentos</p>
+              <div class="winner-badge">3 victorias esta semana</div>
+            </article>
+          </div>
+
+          <article class="card members-card">
+            <div class="card-heading-row">
+              <div>
+                <span class="section-kicker">MIEMBROS</span>
+                <h2>La pandilla al completo</h2>
+              </div>
+              <div class="segmented-control" id="member-filter">
+                <button class="active" data-filter="all">Todos</button>
+                <button data-filter="played">Han jugado</button>
+                <button data-filter="pending">Pendientes</button>
+              </div>
+            </div>
+            <div class="member-list" id="member-list"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-ranking" data-view="ranking">
+          <div class="page-heading inner-heading">
+            <div>
+              <span class="eyebrow">CLASIFICACIÓN</span>
+              <h1>Que gane el <em>mejor.</em></h1>
+              <p>Menos intentos, más puntos. El tiempo desempata.</p>
+            </div>
+            <div class="ranking-meta">
+              <span>LOS DEL CAFÉ</span>
+              <strong id="ranking-date">HOY · 18 JUL</strong>
+            </div>
+          </div>
+
+          <div class="ranking-layout">
+            <article class="card ranking-card">
+              <div class="card-heading-row ranking-controls">
+                <div class="segmented-control" id="ranking-period">
+                  <button class="active" data-period="today">Hoy</button>
+                  <button data-period="week">Esta semana</button>
+                  <button data-period="all">Histórico</button>
+                </div>
+                <span class="updated-label"><span></span> Actualizado ahora</span>
+              </div>
+              <div class="ranking-table" id="ranking-table"></div>
+            </article>
+
+            <aside class="ranking-sidebar">
+              <article class="card points-card">
+                <span class="section-kicker">CÓMO SE PUNTÚA</span>
+                <h3>Cada intento cuenta</h3>
+                <div class="points-scale">
+                  <div><span>1</span><strong>10 pt</strong></div>
+                  <div><span>2</span><strong>8 pt</strong></div>
+                  <div><span>3</span><strong>6 pt</strong></div>
+                  <div><span>4</span><strong>4 pt</strong></div>
+                  <div><span>5</span><strong>2 pt</strong></div>
+                  <div><span>6</span><strong>1 pt</strong></div>
+                </div>
+                <p>Si dos personas usan los mismos intentos, gana quien lo hizo en menos tiempo.</p>
+              </article>
+              <article class="card mini-stat-card">
+                <div class="mini-stat-icon">↗</div>
+                <div><span>TU POSICIÓN SEMANAL</span><strong id="weekly-position">#2</strong><small>Subes 1 puesto</small></div>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-stats" data-view="stats">
+          <div class="page-heading inner-heading">
+            <div>
+              <span class="eyebrow">TU EVOLUCIÓN</span>
+              <h1>Los números <em>hablan.</em></h1>
+              <p>Todo tu historial, sin excusas y con alguna alegría.</p>
+            </div>
+            <button class="button button-outline" id="share-stats">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+              Compartir resumen
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card"><span>PARTIDAS</span><strong id="stat-games">42</strong><small>de 48 posibles</small></article>
+            <article class="card kpi-card accent"><span>% DE ACIERTOS</span><strong id="stat-winrate">93%</strong><small><b>+4%</b> este mes</small></article>
+            <article class="card kpi-card"><span>MEDIA INTENTOS</span><strong id="stat-average">3,7</strong><small>Mejor que el 64% del grupo</small></article>
+            <article class="card kpi-card"><span>MEJOR RACHA</span><strong id="stat-best-streak">9</strong><small>Racha actual: <b id="stat-current-streak">7 días</b></small></article>
+          </div>
+
+          <div class="stats-grid">
+            <article class="card distribution-card">
+              <div class="card-heading-row">
+                <div><span class="section-kicker">DISTRIBUCIÓN</span><h2>¿En cuántos intentos?</h2></div>
+                <span class="average-pill" id="average-pill">MEDIA 3,7</span>
+              </div>
+              <div class="bar-chart" id="attempt-chart"></div>
+            </article>
+
+            <article class="card consistency-card">
+              <span class="section-kicker">TU PUNTO FUERTE</span>
+              <div class="consistency-visual"><span>82</span><small>/100</small></div>
+              <h3>Constancia</h3>
+              <p>Juegas casi todos los días. Eso te coloca entre los más constantes del grupo.</p>
+            </article>
+
+            <article class="card activity-card">
+              <div class="card-heading-row">
+                <div><span class="section-kicker">ÚLTIMAS 4 SEMANAS</span><h2>Actividad diaria</h2></div>
+                <div class="heat-legend"><span>Menos</span><i></i><i></i><i></i><span>Más</span></div>
+              </div>
+              <div class="heatmap" id="activity-heatmap"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <nav class="mobile-nav" aria-label="Navegación móvil">
+        <button class="active" data-view-link="game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg><span>Hoy</span></button>
+        <button data-view-link="group"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span>Grupo</span></button>
+        <button data-view-link="ranking"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM8 21h8M12 14v7"/></svg><span>Ranking</span></button>
+        <button data-view-link="stats"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Estadísticas</span></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="onboarding-modal" hidden>
+      <section class="modal onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="onboarding-art" aria-hidden="true">
+          <div class="floating-tile t1">P</div><div class="floating-tile t2">A</div><div class="floating-tile t3">L</div>
+          <div class="art-copy"><span>6 intentos</span><strong>1 palabra</strong><em>0 excusas</em></div>
+        </div>
+        <div class="modal-content">
+          <button class="modal-close" id="onboarding-close" aria-label="Cerrar">×</button>
+          <span class="eyebrow">BIENVENIDO A PALABRA</span>
+          <h2 id="welcome-title">Tu nueva rivalidad <em>diaria.</em></h2>
+          <p>Adivina la misma palabra que tus amigos y escala posiciones usando menos intentos.</p>
+          <form id="onboarding-form">
+            <label for="player-name">¿Cómo te llamas?</label>
+            <input id="player-name" name="playerName" type="text" maxlength="22" autocomplete="name" placeholder="Tu nombre" required />
+            <button class="button button-primary button-full" type="submit">Entrar en la partida <span>→</span></button>
+          </form>
+          <small>Tu progreso se guardará en este dispositivo.</small>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="invite-modal" hidden>
+      <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+        <button class="modal-close" data-close-modal="invite-modal" aria-label="Cerrar">×</button>
+        <span class="modal-symbol">＋</span>
+        <span class="eyebrow">HAZ CRECER EL GRUPO</span>
+        <h2 id="invite-title">Invita a tu gente.</h2>
+        <p>Comparte este código. En la versión publicada, tus amigos podrán usarlo para entrar al grupo.</p>
+        <div class="invite-code"><span id="invite-code-value">CAFE-284</span><button id="invite-code-copy">Copiar código</button></div>
+        <button class="button button-dark button-full" id="invite-share">Compartir invitación</button>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal" hidden>
+      <section class="modal compact-modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <button class="modal-close" data-close-modal="profile-modal" aria-label="Cerrar">×</button>
+        <div class="profile-avatar" id="profile-avatar">AL</div>
+        <span class="eyebrow">TU PERFIL</span>
+        <h2 id="profile-title">Alex López</h2>
+        <p>Miembro de Los del café · nivel Constante</p>
+        <button class="button button-outline button-full" id="change-profile">Cambiar jugador local</button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span id="toast-icon">✓</span><p id="toast-message">Copiado al portapapeles</p>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
